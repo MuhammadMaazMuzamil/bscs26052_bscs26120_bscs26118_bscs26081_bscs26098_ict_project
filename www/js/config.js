@@ -8,8 +8,8 @@
  * "Backend & Auth" modal (stored in localStorage) without rebuilding the APK.
  */
 window.HYDROGUARD_CONFIG = {
-  SUPABASE_URL: "https://YOUR_PROJECT_REF.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+  SUPABASE_URL: "https://mcueromwqdhoxoioizep.supabase.co/rest/v1/",
+  SUPABASE_ANON_KEY: "sb_publishable_nMkroAOtwmxZD4uMX4uUAw_QRIy9A_Q",
   BASIN_ID: "SECTOR-04",
   BACKEND_TICK_MS: 2000,
   STORM_TICK_MS: 1200,
