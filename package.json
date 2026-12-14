@@ -1,0 +1,19 @@
+{
+  "name": "hydroguard-scada-fullstack",
+  "version": "2.0.0",
+  "description": "HydroGuard SCADA full-stack storm basin monitor, Supabase backend processor, and alert dispatcher (Web + Android APK).",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve www -l 8080",
+    "cap:sync": "npx cap sync",
+    "supabase:push": "supabase db push",
+    "supabase:deploy": "supabase functions deploy process-scada && supabase functions deploy dispatch-alert"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}

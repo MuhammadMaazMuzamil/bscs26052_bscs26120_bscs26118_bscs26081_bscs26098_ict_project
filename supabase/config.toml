@@ -1,0 +1,33 @@
+# HydroGuard SCADA — Supabase Local & Deployment Configuration
+project_id = "hydroguard-scada"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:8080"
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[functions.process-scada]
+verify_jwt = true
+
+[functions.dispatch-alert]
+verify_jwt = true

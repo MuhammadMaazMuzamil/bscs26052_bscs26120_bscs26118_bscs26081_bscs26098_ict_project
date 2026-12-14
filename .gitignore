@@ -1,0 +1,10 @@
+node_modules/
+android/
+ios/
+.env
+.env.local
+supabase/.temp/
+supabase/.branches/
+*.apk
+.DS_Store
+Thumbs.db

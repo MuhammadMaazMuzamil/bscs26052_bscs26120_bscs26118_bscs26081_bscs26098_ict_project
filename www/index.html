@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="color-scheme" content="dark">
+<title>HydroGuard SCADA — Closed-Loop Control</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hrow">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.3 6.5 7.6 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 10.1 8.4 6.8 12 2.5z"/></svg></div>
+      <div class="ttl"><div class="brand">Hydro<b>Guard</b> SCADA</div><div class="sector">SECTOR-04 · STORM BASIN</div></div>
+      <div class="pill c-ok" id="statePill"><i></i><span id="statePillTxt">S1: NORMAL</span></div>
+    </div>
+    <div class="hmeta">
+      <span id="modeSub">AUTO-PLC · CLOSED-LOOP</span>
+      <div class="hmeta-r">
+        <button type="button" class="be-chip local" id="backendChip" title="Backend & Operator Auth"><i></i><span id="backendChipTxt">LOCAL SIM</span></button>
+        <span id="clock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- MONITOR -->
+    <section class="tab on" id="tab-monitor">
+      <div class="banner amber" id="bnOverride"><span>⚠ <b>Manual override</b> — Auto-PLC locked out</span><button id="btnRelease">Release</button></div>
+      <div class="banner red" id="bnOffline"><span>⛔ <b>Auto-PLC offline</b> — holding last state</span></div>
+      <div class="banner red" id="bnFlood"><span>🌊 <b>FLOODING</b> — basin overtopping</span><button id="btnFloodOpen">Alert</button></div>
+
+      <div class="card status">
+        <div class="srow">
+          <div class="hicon" id="heroIcon">✅</div>
+          <div class="hbody"><div class="htitle" id="heroTitle">All clear</div><div class="hsub" id="heroSub"></div></div>
+          <button class="hbtn" id="heroBtn">Alert team</button>
+        </div>
+        <div class="stepper" id="jumper"><div class="fill" id="stepFill"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Storm basin · 7.5 m <em id="stormTag"></em></h3>
+        <div class="tankwrap">
+          <div class="scale" id="scale"></div>
+          <div class="tank" id="tank"><div class="spillbadge" id="spillBadge">OVERTOPPING</div>
+            <div class="water" id="water"><i class="bub"></i><i class="bub"></i><i class="bub"></i><i class="bub"></i></div>
+            <div class="mk crit"><span>CRIT 80%</span></div>
+            <div class="mk safe"><span>SAFE 50%</span></div>
+            <div class="mk dry"><span>DRY CUT 10%</span></div>
+            <div class="lvl"><b id="lvlPct">42.0%</b><small id="lvlM">3.15 m</small></div>
+          </div>
+          <div class="side">
+            <div class="tile"><small><span class="ic" id="icNet">≈</span> Net</small><b id="netFlow">0.00<u>%/s</u></b></div>
+            <div class="tile"><small><span class="ic down">▼</span> Inflow</small><b id="inFlow" style="color:var(--cyan)">0.24<u>%/s</u></b></div>
+            <div class="tile"><small><span class="ic right">▶</span> Spillway</small><b id="outFlow" style="color:var(--ok)">0.24<u>%/s</u></b></div>
+            <div class="tile"><small><span class="ic" id="icPump">⟳</span> Pumps</small><b id="pumpFlow" style="color:var(--ok)">0.00<u>%/s</u></b></div>
+          </div>
+        </div>
+        <div class="scrubrow">
+          <div class="rl"><span>Set water level manually</span><b id="scrubVal">42.0%</b></div>
+          <input type="range" id="scrub" min="0" max="100" step="0.1" value="42">
+        </div>
+      </div>
+
+      <div class="card"><h3>Level gauge <em id="gaugeTag"></em></h3>
+        <div class="gaugewrap"><div id="gauge"></div>
+          <div class="gstats">
+            <div><small>ETA</small><b id="gEta">—</b><span id="gEtaS">steady</span></div>
+            <div><small>Headroom</small><b id="gHead">0 m³</b><span>to rim</span></div>
+            <div><small>Zone</small><b id="gZone">NORMAL</b><span id="gZoneS"></span></div>
+          </div></div></div>
+      <div class="card"><h3>Process flow <em id="flowTag"></em><span class="vtog" id="vtog"><button data-v="3d">3D</button><button data-v="2d">2D</button></span></h3><div id="flowviz"><div id="fv3d"></div><div id="fv2d"></div></div></div>
+
+      <div class="strip">
+        <div class="kpi"><small>Level</small><b id="tWater">42.0%</b><span id="tWaterS">3.15 m</span><div class="bar"><i id="bWater"></i></div></div>
+        <div class="kpi"><small>Pumps</small><b id="tPumps">0/4</b><span id="tPumpsS">0 L/s</span><div class="bar"><i id="bPumps" style="background:var(--ok)"></i></div></div>
+        <div class="kpi"><small>Gate</small><b id="tGate">15%</b><span id="tGateS">open</span><div class="bar"><i id="bGate" style="background:#a78bfa"></i></div></div>
+        <div class="kpi"><small>Inflow</small><b id="tIn">0.24</b><span id="tInS">%/s base</span><div class="bar"><i id="bIn" style="background:#60a5fa"></i></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Level trend <em id="chartNow">2 min</em></h3>
+        <div class="chartbox">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".5"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+            <line class="th" x1="0" x2="300" y1="20" y2="20" stroke="#ef4444"/>
+            <line class="th" x1="0" x2="300" y1="50" y2="50" stroke="#10b981"/>
+            <line class="th" x1="0" x2="300" y1="90" y2="90" stroke="#f59e0b"/>
+            <path id="chartArea" d="" fill="url(#ga)"/>
+            <polyline id="chartLine" points="" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="lab" style="top:20%;color:#ff7a7a">80</span><span class="lab" style="top:50%;color:#34d399">50</span><span class="lab" style="top:90%;color:#fbbf24">10</span>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn run" id="btnStorm">▶ Storm</button>
+        <button class="btn danger" id="btnReset" aria-label="Reset">↺</button>
+        <div class="plc"><div>AUTO-PLC<small id="plcSub">Online</small></div><button class="switch on" id="swPlc" role="switch" aria-checked="true" aria-label="Auto-PLC"></button></div>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="tab" id="tab-controls">
+      <div class="banner amber" id="bnOverride2"><span>⚠ <b>Manual override</b> active</span><button id="btnRelease2">Release</button></div>
+      <div class="card">
+        <h3>Drainage pumps <em id="pumpCount">0 / 4 on</em></h3>
+        <div class="pumps" id="pumpGrid"></div>
+        <div class="btnrow" style="margin-top:9px">
+          <button class="btn sm" id="btnAllOn">⏻ Start all</button>
+          <button class="btn sm" id="btnAllOff">⏹ Stop all</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Spillway gate <em id="gateVal">15%</em></h3>
+        <input type="range" id="gateSlider" min="0" max="100" step="0.1" value="15">
+        <div class="rl"><span>Closed</span><span id="gateOut">outflow 0.24 %/s</span><span>Open</span></div>
+        <div class="presets" id="gatePresets"></div>
+      </div>
+      <div class="card">
+        <h3>Alert dispatch <button type="button" class="btn sm" id="btnOpenAuth" style="padding:4px 10px;font-size:10px">Backend / Auth</button></h3>
+        <p class="hint" id="beStatusText" style="margin-bottom:8px">Checking backend connection…</p>
+        <div class="seg" id="seg"><button data-g="team" class="on">👷 Team</button><button data-g="auth">🚓 Authorities</button><button data-g="pub">📢 Citizens</button></div>
+
+        <div class="gp on" id="gp-team">
+          <label class="field"><span>Name</span><input type="text" id="fName" placeholder="e.g. Ayesha Khan" autocomplete="off"></label>
+          <label class="field"><span>Phone (with country code)</span><input type="tel" id="fPhone" placeholder="+923001234567" autocomplete="off"></label>
+          <div class="sw" style="margin:2px 0 12px">
+            <div class="lbl">Auto-alert above 90%<small>Calls backend dispatcher automatically once per event</small></div>
+            <button class="switch" id="swAuto" role="switch" aria-checked="false" aria-label="Auto-alert"></button>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" id="btnSms">📩 Send SMS</button>
+            <button class="btn wa" id="btnWa">💬 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="gp" id="gp-auth">
+          <label class="field"><span>Authority / control room</span><input type="text" id="aName" placeholder="e.g. Rescue control room" autocomplete="off"></label>
+          <label class="field"><span>Phone (with country code)</span><input type="tel" id="aPhone" placeholder="+92..." autocomplete="off"></label>
+          <div class="btnrow">
+            <button class="btn crit" id="btnAuthSms">📩 SMS</button>
+            <button class="btn wa" id="btnAuthWa">💬 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="gp" id="gp-pub">
+          <label class="field"><span>Citizen numbers (comma separated)</span><input type="text" id="cNums" placeholder="+92300..., 0321..." autocomplete="off"></label>
+          <label class="field"><span>Emergency number shown in advisory</span><input type="tel" id="eNum" placeholder="1122" autocomplete="off"></label>
+          <div class="btnrow">
+            <button class="btn crit" id="btnPubSms">📩 Broadcast SMS</button>
+            <button class="btn" id="btnPubShare">↗ Share advisory</button>
+          </div>
+          <button class="btn crit qbtn" style="display:none;width:100%;margin-top:8px"></button>
+        </div>
+
+        <details><summary>Preview message</summary><pre class="msg" id="msgPreview"></pre></details>
+        <button class="btn sm" id="btnTestFlood" style="margin-top:10px;width:100%">🌊 Preview flood emergency screen</button>
+      </div>
+    </section>
+
+    <!-- STATE FLOW -->
+    <section class="tab" id="tab-flow">
+      <p class="hint">Tap a state to force it and watch what the controller does.</p>
+      <div class="tlw" id="flow"></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="tab" id="tab-logs">
+      <div class="card">
+        <h3>Active controller rule <em id="codeState">S1</em></h3>
+        <pre class="code" id="code"></pre>
+      </div>
+      <div class="card">
+        <h3>Incident &amp; override audit <button class="btn sm" id="btnClear" style="padding:4px 10px;font-size:10px">Clear</button></h3>
+        <div class="filters" id="filters">
+          <button data-f="all" class="on">All</button><button data-f="alerts">Alerts</button><button data-f="manual">Manual</button><button data-f="system">System</button>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="card">
+        <h3>Backend dispatch history <em id="dispatchCount">0 recent</em> <button type="button" class="btn sm" id="btnRefreshDispatches" style="padding:4px 10px;font-size:10px;margin-left:8px">↻</button></h3>
+        <div class="dispatches" id="dispatchList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-t="monitor" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Monitor</button>
+    <button data-t="controls"><svg viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="15" cy="6" r="2.2"/><circle cx="8" cy="12" r="2.2"/><circle cx="16" cy="18" r="2.2"/></svg>Controls<i class="dot" id="navDot"></i></button>
+    <button data-t="flow"><svg viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="5" rx="1.5"/><rect x="8.5" y="9.5" width="7" height="5" rx="1.5"/><rect x="8.5" y="16.5" width="7" height="5" rx="1.5"/><path d="M12 7.5v2M12 14.5v2"/></svg>State Flow</button>
+    <button data-t="logs"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg>Logs &amp; Code</button>
+  </nav>
+</div>
+
+<!-- Flood Emergency Modal -->
+<div class="alertmodal" id="floodModal">
+  <div class="am-card">
+    <div class="am-icon">🌊</div>
+    <div class="am-title" id="amTitle">FLOODING</div>
+    <div class="am-sub" id="amSub"></div>
+    <div class="am-stats">
+      <div><small>Level</small><b id="amLvl">100%</b></div>
+      <div><small>Spilled</small><b id="amSpill">0 m³</b></div>
+      <div><small>Pumps</small><b id="amPumps">4/4</b></div>
+    </div>
+    <div class="am-grid">
+      <button class="btn crit full" id="amAuth">🚓 Alert authorities (SMS)</button>
+      <button class="btn wa" id="amAuthWa">💬 Authorities</button>
+      <button class="btn primary" id="amTeam">👷 Alert team</button>
+      <button class="btn crit" id="amCit">📢 Citizens SMS</button>
+      <button class="btn" id="amShare">↗ Share advisory</button>
+      <button class="btn crit full qbtn" style="display:none"></button>
+      <button class="btn ghost full" id="amClose">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backend Connection & Operator Auth Modal -->
+<div class="alertmodal" id="authModal">
+  <div class="am-card be-card">
+    <div class="be-head">
+      <div>
+        <div class="be-title">Supabase Backend &amp; Auth</div>
+        <div class="be-sub">Server-side SCADA processing &amp; alert dispatcher</div>
+      </div>
+      <button type="button" class="btn sm ghost" id="authClose">✕</button>
+    </div>
+
+    <div class="be-banner info" id="authStatusBox">Checking Supabase status…</div>
+
+    <div id="authFormWrap" style="display:none">
+      <div class="seg" id="authTabs" style="grid-template-columns:1fr 1fr">
+        <button type="button" data-mode="signin" class="on">Sign In</button>
+        <button type="button" data-mode="signup">Create Account</button>
+      </div>
+      <label class="field"><span>Operator email</span><input type="email" id="authEmail" placeholder="operator@hydroguard.edu" autocomplete="username"></label>
+      <label class="field"><span>Password</span><input type="password" id="authPass" placeholder="Minimum 6 characters" autocomplete="current-password"></label>
+      <button type="button" class="btn primary" id="btnAuthSubmit" style="width:100%">Sign in to SCADA</button>
+    </div>
+
+    <div id="authSignedInWrap" style="display:none">
+      <div class="be-user">Signed in as <b id="authUserEmail">operator</b></div>
+      <button type="button" class="btn danger" id="btnSignOut" style="width:100%">Sign out (switch to local sim)</button>
+    </div>
+
+    <details style="margin-top:12px">
+      <summary>Supabase project connection settings</summary>
+      <div style="margin-top:8px">
+        <label class="field"><span>Supabase URL</span><input type="url" id="cfgUrl" placeholder="https://xyz.supabase.co" autocomplete="off"></label>
+        <label class="field"><span>Supabase Anon Key</span><input type="text" id="cfgKey" placeholder="eyJhbGciOi..." autocomplete="off"></label>
+        <div class="btnrow">
+          <button type="button" class="btn primary sm" id="btnSaveCfg">Save &amp; Connect</button>
+          <button type="button" class="btn sm" id="btnClearCfg">Reset Default</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/backend.js"></script>
+</body>
+</html>
